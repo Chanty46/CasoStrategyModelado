@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SimuladorArtesMarciales/SimuladorArtesMarciales.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SimuladorArtesMarciales.Tests/SimuladorArtesMarciales.Tests.csproj" />
+  </Folder>
+</Solution>

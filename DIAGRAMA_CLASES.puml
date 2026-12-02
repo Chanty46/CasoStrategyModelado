@@ -1,0 +1,294 @@
+@startuml SimuladorArtesMarciales
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+title Diagrama de Clases UML - Simulador de Combate de Artes Marciales (C# / WPF)
+
+package "Models" {
+    interface IGolpe <<Component>> {
+        +Nombre : string
+        +DanioBase : int
+        +ArteMarcialOrigen : string
+        +TieneEfectoEspecial : bool
+        +DescripcionEfecto : string
+        +CalcularEfecto() : EfectoGolpeCalculado
+    }
+
+    class EfectoGolpeCalculado <<record>> {
+        +DanioBase : int
+        +DanioExtra : int
+        +Curacion : int
+        +DetallesEfectos : IReadOnlyList<string>
+        +DanioTotal : int
+    }
+
+    class GolpeBase <<ConcreteComponent>> {
+        +DanioMinimo : int = 5
+        +DanioMaximo : int = 50
+        +Nombre : string
+        +DanioBase : int
+        +ArteMarcialOrigen : string
+        +TieneEfectoEspecial : bool
+        +DescripcionEfecto : string
+        +CalcularEfecto() : EfectoGolpeCalculado
+    }
+
+    abstract class GolpeDecorator <<Decorator>> {
+        #GolpeEnvuelto : IGolpe
+        +Nombre : string
+        +DanioBase : int
+        +ArteMarcialOrigen : string
+        +TieneEfectoEspecial : bool
+        +{abstract} DescripcionEfecto : string
+        +CalcularEfecto() : EfectoGolpeCalculado
+    }
+
+    class CuracionDecorator <<ConcreteDecorator>> {
+        +PuntosCuracion : int
+        +DescripcionEfecto : string
+        +CalcularEfecto() : EfectoGolpeCalculado
+    }
+
+    class DanioExtraDecorator <<ConcreteDecorator>> {
+        +DanioAdicional : int
+        +DescripcionEfecto : string
+        +CalcularEfecto() : EfectoGolpeCalculado
+    }
+
+    class GolpeEjecutado <<record>> {
+        +Golpe : IGolpe
+        +ArteMarcial : string
+        +RutaImagen : string
+        +DanioBase : int
+        +DanioExtra : int
+        +CuracionAplicada : int
+        +DescripcionEfectoEspecial : string?
+        +DanioTotal : int
+    }
+
+    class ResultadoAtaque {
+        +NumeroAtaque : int
+        +NombreAtacante : string
+        +NombreDefensor : string
+        +Golpes : IReadOnlyList<GolpeEjecutado>
+        +ArtesMarcialesUsadas : IReadOnlyList<string>
+        +RutasImagenesUsadas : IReadOnlyList<string>
+        +DanioTotalInfligido : int
+        +CuracionTotalAtacante : int
+        +VidaRestanteAtacante : int
+        +VidaRestanteDefensor : int
+        +EsComboMixto : bool
+        +MensajesEfectosEspeciales : IReadOnlyList<string>
+        +ResumenCombo : string
+    }
+
+    class Jugador <<Context>> {
+        +VidaMaxima : int = 200
+        +CantidadArtesRequeridas : int = 3
+        -_artesAsignadas : List<ArteMarcial>
+        +Nombre : string
+        +SeleccionManual : bool
+        +VidaActual : int
+        +EstaDerrotado : bool
+        +ArtesAsignadas : IReadOnlyList<ArteMarcial>
+        +ArteMarcialActiva : ArteMarcial
+        +AsignarArtes(nuevasArtes : IReadOnlyList<ArteMarcial>) : void
+        +CambiarArteMarcialActiva(estrategia : ArteMarcial) : void
+        +SeleccionarArtePorIndice(indice : int) : void
+        +AtacarConEstrategiaActiva(oponente : Jugador, numeroAtaque : int, rng : Random) : ResultadoAtaque
+        +AtacarConComboAleatorioMixto(oponente : Jugador, numeroAtaque : int, rng : Random) : ResultadoAtaque
+        +RecibirDanio(cantidad : int) : void
+        +Curar(cantidad : int) : int
+        +ReiniciarVida() : void
+    }
+}
+
+package "Strategies" {
+    abstract class ArteMarcial <<Strategy>> {
+        +CantidadGolpesPorArte : int = 3
+        +MinGolpesCombo : int = 3
+        +MaxGolpesCombo : int = 6
+        +Nombre : string
+        +RutaImagen : string
+        +ColorAcento : string
+        +Descripcion : string
+        +Golpes : IReadOnlyList<IGolpe>
+        +SeleccionarGolpeAleatorio(rng : Random) : IGolpe
+        +EjecutarAtaque(atacante : Jugador, defensor : Jugador, numeroAtaque : int, rng : Random) : ResultadoAtaque
+        +AplicarGolpeIndividual(golpe : IGolpe, atacante : Jugador, defensor : Jugador) : GolpeEjecutado
+    }
+
+    class KarateStrategy <<ConcreteStrategy>>
+    class BoxingStrategy <<ConcreteStrategy>>
+    class CapoeiraStrategy <<ConcreteStrategy>>
+    class KungFuStrategy <<ConcreteStrategy>>
+    class JudoStrategy <<ConcreteStrategy>>
+    class TaekwondoStrategy <<ConcreteStrategy>>
+    class WushuStrategy <<ConcreteStrategy>>
+    class SumoStrategy <<ConcreteStrategy>>
+    class AikidoStrategy <<ConcreteStrategy>>
+    class SamboStrategy <<ConcreteStrategy>>
+}
+
+package "Factories" {
+    interface IArteMarcialFactory <<Factory>> {
+        +CrearCatalogoCompleto() : IReadOnlyList<ArteMarcial>
+        +CrearPorNombre(nombre : string) : ArteMarcial
+        +AsignarTresAleatorias(rng : Random, conjuntoActualParaEvitar : IReadOnlyCollection<string>?) : IReadOnlyList<ArteMarcial>
+    }
+
+    class ArteMarcialFactory <<ConcreteFactory>> {
+        -Creadores : IReadOnlyList<Func<ArteMarcial>>
+        +CrearCatalogoCompleto() : IReadOnlyList<ArteMarcial>
+        +CrearPorNombre(nombre : string) : ArteMarcial
+        +AsignarTresAleatorias(rng : Random, conjuntoActualParaEvitar : IReadOnlyCollection<string>?) : IReadOnlyList<ArteMarcial>
+    }
+}
+
+package "Commands" {
+    interface ICombateCommand <<Command>> {
+        +MarcaTiempo : DateTime
+        +Descripcion : string
+        +Resultado : ResultadoAtaque?
+        +Ejecutar() : void
+    }
+
+    class AtaqueManualCommand <<ConcreteCommand>> {
+        +Ejecutar() : void
+    }
+
+    class AtaqueAleatorioCommand <<ConcreteCommand>> {
+        +Ejecutar() : void
+    }
+
+    class ReasignarArtesCommand <<ConcreteCommand>> {
+        +Ejecutar() : void
+    }
+
+    class InvocadorCombate <<Invoker>> {
+        -_historialComandos : List<ICombateCommand>
+        +HistorialComandos : IReadOnlyList<ICombateCommand>
+        +EjecutarComando(comando : ICombateCommand) : void
+        +LimpiarHistorial() : void
+    }
+}
+
+package "Observers" {
+    enum TipoEventoCombate {
+        JuegoReiniciado
+        EstrategiaCambiada
+        ArtesReasignadas
+        AtaqueEjecutado
+        CombateFinalizado
+    }
+
+    class EventoCombate <<record>> {
+        +Tipo : TipoEventoCombate
+        +Jugador1 : Jugador
+        +Jugador2 : Jugador
+        +UltimoAtaque : ResultadoAtaque?
+        +Ganador : Jugador?
+        +JugadorAfectado : string?
+    }
+
+    interface ICombateObserver <<Observer>> {
+        +AlActualizarCombate(evento : EventoCombate) : void
+    }
+
+    interface ISujetoCombate <<Subject>> {
+        +Suscribir(observador : ICombateObserver) : void
+        +Desuscribir(observador : ICombateObserver) : void
+        +Notificar(evento : EventoCombate) : void
+    }
+}
+
+package "Engine" {
+    class MotorCombate <<ConcreteSubject>> {
+        -_factory : IArteMarcialFactory
+        -_rng : Random
+        -_invocador : InvocadorCombate
+        -_observadores : List<ICombateObserver>
+        -_bitacoraJ1 : List<ResultadoAtaque>
+        -_bitacoraJ2 : List<ResultadoAtaque>
+        +Jugador1 : Jugador
+        +Jugador2 : Jugador
+        +CombateTerminado : bool
+        +Ganador : Jugador?
+        +BitacoraJugador1 : IReadOnlyList<ResultadoAtaque>
+        +BitacoraJugador2 : IReadOnlyList<ResultadoAtaque>
+        +SeleccionarArteJugador1(indiceArte : int) : void
+        +ReasignarArtesJugador1() : void
+        +ReasignarArtesJugador2() : void
+        +AtacarJugador1() : ResultadoAtaque?
+        +AtacarJugador2() : ResultadoAtaque?
+        +Atacarse() : void
+        +ReiniciarCombate() : void
+    }
+}
+
+package "ViewModels & UI" {
+    class MainViewModel <<Observer / MVVM>> {
+        -_motor : MotorCombate
+        -_factory : IArteMarcialFactory
+        +ArtesJ1 : ObservableCollection<ArteMarcialCardViewModel>
+        +ArtesJ2 : ObservableCollection<ArteMarcialCardViewModel>
+        +BitacoraGolpesJ1 : ObservableCollection<string>
+        +BitacoraGolpesJ2 : ObservableCollection<string>
+        +BitacoraEfectosJ1 : ObservableCollection<string>
+        +BitacoraEfectosJ2 : ObservableCollection<string>
+        +AlActualizarCombate(evento : EventoCombate) : void
+    }
+
+    class MainWindow
+    class CatalogoWindow
+}
+
+' Relaciones Decorator
+GolpeBase ..|> IGolpe
+GolpeDecorator ..|> IGolpe
+GolpeDecorator o--> "1" IGolpe : envuelve
+CuracionDecorator --|> GolpeDecorator
+DanioExtraDecorator --|> GolpeDecorator
+IGolpe ..> EfectoGolpeCalculado : produce
+
+' Relaciones Strategy
+ArteMarcial *-- "3" IGolpe : golpes
+Jugador o--> "3" ArteMarcial : artesAsignadas
+Jugador --> "1" ArteMarcial : arteMarcialActiva
+KarateStrategy --|> ArteMarcial
+BoxingStrategy --|> ArteMarcial
+CapoeiraStrategy --|> ArteMarcial
+KungFuStrategy --|> ArteMarcial
+JudoStrategy --|> ArteMarcial
+TaekwondoStrategy --|> ArteMarcial
+WushuStrategy --|> ArteMarcial
+SumoStrategy --|> ArteMarcial
+AikidoStrategy --|> ArteMarcial
+SamboStrategy --|> ArteMarcial
+ArteMarcial ..> ResultadoAtaque : genera
+ResultadoAtaque *-- "3..6" GolpeEjecutado
+
+' Relaciones Factory
+ArteMarcialFactory ..|> IArteMarcialFactory
+ArteMarcialFactory ..> ArteMarcial : instancia (10 estrategias)
+
+' Relaciones Command
+AtaqueManualCommand ..|> ICombateCommand
+AtaqueAleatorioCommand ..|> ICombateCommand
+ReasignarArtesCommand ..|> ICombateCommand
+InvocadorCombate o--> "*" ICombateCommand : historial en memoria
+
+' Relaciones Observer & Engine
+MotorCombate ..|> ISujetoCombate
+MotorCombate *-- "2" Jugador
+MotorCombate *-- "1" InvocadorCombate
+MotorCombate --> "1" IArteMarcialFactory
+MotorCombate o--> "*" ICombateObserver : notifica
+MotorCombate ..> EventoCombate : emite
+EventoCombate --> TipoEventoCombate
+
+' Relaciones UI / MVVM
+MainViewModel ..|> ICombateObserver
+MainViewModel --> "1" MotorCombate
+MainWindow --> "1" MainViewModel
+MainWindow ..> CatalogoWindow : abre
+@enduml

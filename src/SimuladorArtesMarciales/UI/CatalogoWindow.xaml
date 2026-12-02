@@ -1,0 +1,103 @@
+<Window x:Class="SimuladorArtesMarciales.UI.CatalogoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Catálogo de 10 Artes Marciales"
+        Height="680" Width="1040"
+        WindowStartupLocation="CenterOwner"
+        Background="#0F172A"
+        Foreground="#F8FAFC">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="Catálogo Completo — 10 Estrategias de Artes Marciales"
+                       FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" />
+            <TextBlock Text="Cada arte marcial implementa la abstracción ArteMarcial (Strategy) y posee 3 golpes (IGolpe + Decorator)."
+                       FontSize="12.5" Foreground="#94A3B8" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="ListaCatalogo">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="#1E293B"
+                                BorderBrush="{Binding ColorAcento}"
+                                BorderThickness="1.5"
+                                CornerRadius="10"
+                                Margin="6"
+                                Padding="12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="92" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Image Source="{Binding RutaImagenPack}"
+                                       Width="82" Height="82"
+                                       Stretch="Uniform"
+                                       VerticalAlignment="Top" />
+
+                                <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                    <TextBlock Text="{Binding Nombre}"
+                                               FontSize="16" FontWeight="Bold"
+                                               Foreground="#F8FAFC" />
+                                    <TextBlock Text="{Binding Descripcion}"
+                                               FontSize="11.5" Foreground="#94A3B8"
+                                               TextWrapping="Wrap" Margin="0,2,0,8" />
+
+                                    <ItemsControl ItemsSource="{Binding Golpes}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#0F172A"
+                                                        CornerRadius="5"
+                                                        Padding="7,4"
+                                                        Margin="0,2">
+                                                    <DockPanel>
+                                                        <TextBlock Text="{Binding Nombre}"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="#E2E8F0"
+                                                                   DockPanel.Dock="Left" />
+                                                        <TextBlock Text="{Binding DanioBase, StringFormat='{}{0} dmg'}"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="#FBBF24"
+                                                                   DockPanel.Dock="Right" />
+                                                        <TextBlock Text="{Binding EtiquetaEfecto}"
+                                                                   Foreground="#34D399"
+                                                                   FontSize="11"
+                                                                   HorizontalAlignment="Right"
+                                                                   Margin="0,0,10,0" />
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <Button Grid.Row="2"
+                Content="Cerrar"
+                Click="Cerrar_Click"
+                HorizontalAlignment="Right"
+                Margin="0,12,0,0"
+                Padding="22,8"
+                Background="#334155"
+                Foreground="#F8FAFC"
+                FontWeight="SemiBold"
+                BorderThickness="0"
+                Cursor="Hand" />
+    </Grid>
+</Window>
